@@ -1,7 +1,7 @@
 package com.zaewe.cbims.controller;
 
 import com.zaewe.cbims.exception.ItemNotFoundException;
-import com.zaewe.cbims.model.item;
+import com.zaewe.cbims.model.Item;
 import com.zaewe.cbims.repo.ItemRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -17,40 +17,40 @@ public class itemController {
 
     // Add Item
     @PostMapping("/item")
-    item newItem (@RequestBody item newItem) {
+    Item newItem (@RequestBody Item newItem) {
         return itemRepo.save(newItem);
     }
 
     // Get Item List
     @GetMapping("/items")
-    List<item> getAllUser() {
+    List<Item> getAllItems() {
         return itemRepo.findAll();
     }
 
     // Get Item By ID
     @GetMapping("/item/{id}")
-    item getItemById(@PathVariable Long id) {
+    Item getItemById(@PathVariable Long id) {
         return itemRepo.findById(id)
                 .orElseThrow(()-> new ItemNotFoundException(id));
     }
 
     // Update Item Information
     @PutMapping("/item/{id}")
-    item updateUser(@RequestBody item newItem, @PathVariable Long id) {
+    Item updateItem(@RequestBody Item newItem, @PathVariable Long id) {
         return itemRepo.findById(id)
-                .map(item -> {
-                    item.setItemCode(newItem.getItemCode());
-                    item.setItemName(newItem.getItemName());
-                    item.setUnit(newItem.getUnit());
-                    item.setUnitWeight(newItem.getUnitWeight());
-                    item.setUnitPrice(newItem.getUnitPrice());
-                    return itemRepo.save(item);
+                .map(Item -> {
+                    Item.setItemCode(newItem.getItemCode());
+                    Item.setItemName(newItem.getItemName());
+                    Item.setUnit(newItem.getUnit());
+                    Item.setUnitWeight(newItem.getUnitWeight());
+                    Item.setUnitPrice(newItem.getUnitPrice());
+                    return itemRepo.save(Item);
                 }).orElseThrow(()-> new ItemNotFoundException(id));
     }
 
     // Delete Item by ID
     @DeleteMapping("/item/{id}")
-    String deleteUser(@PathVariable Long id) {
+    String deleteItem(@PathVariable Long id) {
         if(!itemRepo.existsById(id)) {
             throw new ItemNotFoundException(id);
         }
