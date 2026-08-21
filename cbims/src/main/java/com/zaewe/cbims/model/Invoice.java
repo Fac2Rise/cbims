@@ -4,6 +4,8 @@ import com.zaewe.cbims.model.Company;
 import com.zaewe.cbims.model.InvoiceItem;
 import jakarta.persistence.*;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +20,7 @@ public class Invoice {
 
     private String invoiceNumber;
     private LocalDate invoiceDate;
-    private Double totalAmount;
+    private BigDecimal totalAmount;
 
     // Consigner and Consignee (from previous setup)
     @ManyToOne(fetch = FetchType.LAZY)
@@ -59,8 +61,8 @@ public class Invoice {
     public LocalDate getInvoiceDate() { return invoiceDate; }
     public void setInvoiceDate(LocalDate invoiceDate) { this.invoiceDate = invoiceDate; }
 
-    public Double getTotalAmount() { return totalAmount; }
-    public void setTotalAmount(Double totalAmount) { this.totalAmount = totalAmount; }
+    public BigDecimal getTotalAmount() { return totalAmount; }
+    public void setTotalAmount(BigDecimal totalAmount) { this.totalAmount = totalAmount; }
 
     public Company getConsigner() { return consigner; }
     public void setConsigner(Company consigner) { this.consigner = consigner; }
