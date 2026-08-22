@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@CrossOrigin("http://localhost:5173")
+@CrossOrigin(origins = "*")
 public class itemController {
 
     @Autowired
@@ -17,41 +17,42 @@ public class itemController {
 
     // Add Item
     @PostMapping("/item")
-    Item newItem (@RequestBody Item newItem) {
+    public Item newItem(@RequestBody Item newItem) {
         return itemRepo.save(newItem);
     }
 
     // Get Item List
     @GetMapping("/items")
-    List<Item> getAllItems() {
+    public List<Item> getAllItems() {
         return itemRepo.findAll();
     }
 
     // Get Item By ID
     @GetMapping("/item/{id}")
-    Item getItemById(@PathVariable Long id) {
+    public Item getItemById(@PathVariable Long id) {
         return itemRepo.findById(id)
-                .orElseThrow(()-> new ItemNotFoundException(id));
+                .orElseThrow(() -> new ItemNotFoundException(id));
     }
 
     // Update Item Information
     @PutMapping("/item/{id}")
-    Item updateItem(@RequestBody Item newItem, @PathVariable Long id) {
+    public Item updateItem(@RequestBody Item newItem, @PathVariable Long id) {
         return itemRepo.findById(id)
-                .map(Item -> {
-                    Item.setItemCode(newItem.getItemCode());
-                    Item.setItemName(newItem.getItemName());
-                    Item.setUnit(newItem.getUnit());
-                    Item.setUnitWeight(newItem.getUnitWeight());
-                    Item.setUnitPrice(newItem.getUnitPrice());
-                    return itemRepo.save(Item);
-                }).orElseThrow(()-> new ItemNotFoundException(id));
+                .map(item -> {
+                    item.setItemCode(newItem.getItemCode());
+                    item.setItemName(newItem.getItemName());
+                    item.setPackageType(newItem.getPackageType()); // <-- Added packageType update
+                    item.setUnit(newItem.getUnit());
+                    item.setUnitWeight(newItem.getUnitWeight());
+                    item.setUnitPrice(newItem.getUnitPrice());
+                    return itemRepo.save(item);
+                }).orElseThrow(() -> new ItemNotFoundException(id));
     }
 
     // Delete Item by ID
     @DeleteMapping("/item/{id}")
-    String deleteItem(@PathVariable Long id) {
-        if(!itemRepo.existsById(id)) {
+    public String deleteItem(@PathVariable Long id) {
+        if (!itemRepo.existsById(id)) {
             throw new ItemNotFoundException(id);
         }
         itemRepo.deleteById(id);

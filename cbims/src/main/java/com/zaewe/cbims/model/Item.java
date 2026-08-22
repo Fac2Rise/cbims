@@ -20,6 +20,7 @@ public class Item {
     private String unit;
     private BigDecimal unitPrice;
     private BigDecimal unitWeight;
+    private String packageType;
 
     // One item can appear in many invoice items
     @OneToMany(mappedBy = "item", fetch = FetchType.LAZY)
@@ -46,6 +47,9 @@ public class Item {
 
     public BigDecimal getUnitWeight() { return unitWeight; }
     public void setUnitWeight(BigDecimal unitWeight) { this.unitWeight = unitWeight; }
+
+    public String getPackageType() { return packageType; }
+    public void setPackageType(String packageType) { this.packageType = packageType; }
 
     public List<InvoiceItem> getInvoiceItems() { return invoiceItems; }
     public void setInvoiceItems(List<InvoiceItem> invoiceItems) {
