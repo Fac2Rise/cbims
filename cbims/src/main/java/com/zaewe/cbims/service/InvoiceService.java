@@ -2,6 +2,7 @@ package com.zaewe.cbims.service;
 
 import com.zaewe.cbims.dtos.InvoiceRequestDTO;
 import com.zaewe.cbims.dtos.InvoiceItemRequestDTO;
+import com.zaewe.cbims.exception.InvoiceNotFoundException;
 import com.zaewe.cbims.model.Company;
 import com.zaewe.cbims.model.Invoice;
 import com.zaewe.cbims.model.InvoiceItem;
@@ -29,8 +30,29 @@ public class InvoiceService {
 
     @Transactional
     public Invoice createInvoice(InvoiceRequestDTO dto) {
-        // 1. Create the new Invoice entity
         Invoice invoice = new Invoice();
+        populateInvoiceFields(invoice, dto);
+        return invoiceRepo.save(invoice);
+    }
+
+    // 核心新增：Update 发票业务逻辑
+    @Transactional
+    public Invoice updateInvoice(Long id, InvoiceRequestDTO dto) {
+        Invoice invoice = invoiceRepo.findById(id)
+                .orElseThrow(() -> new InvoiceNotFoundException(id));
+
+        // 1. 清除原有的明细项（配合 orphanRemoval = true 会自动删除旧记录）
+        if (invoice.getInvoiceItems() != null) {
+            invoice.getInvoiceItems().clear();
+        }
+
+        // 2. 重新填充表头及明细数据
+        populateInvoiceFields(invoice, dto);
+
+        return invoiceRepo.save(invoice);
+    }
+
+    private void populateInvoiceFields(Invoice invoice, InvoiceRequestDTO dto) {
         invoice.setInvoiceNumber(dto.getInvoiceNumber());
         invoice.setInvoiceDate(dto.getInvoiceDate());
         invoice.setTotalAmount(dto.getTotalAmount());
@@ -38,8 +60,7 @@ public class InvoiceService {
         invoice.setTruckNo(dto.getTruckNo());
         invoice.setTotalNetWeight(dto.getTotalNetWeight());
 
-        // 2. Fetch and set the Consigner and Consignee
-        // Note: Replace "findByCompanyCode" with the actual method name in your CompanyRepository
+        // 查找 Consigner 和 Consignee
         Company consigner = companyRepo.findByCompanyCode(dto.getConsignerCode())
                 .orElseThrow(() -> new RuntimeException("Consigner not found for code: " + dto.getConsignerCode()));
 
@@ -49,32 +70,26 @@ public class InvoiceService {
         invoice.setConsigner(consigner);
         invoice.setConsignee(consignee);
 
-        // 3. Process and attach each InvoiceItem
+        // 组装并挂载商品明细
         if (dto.getInvoiceItems() != null) {
             for (InvoiceItemRequestDTO itemDto : dto.getInvoiceItems()) {
-                // Fetch the catalog item
                 Item catalogItem = itemRepo.findByItemCode(itemDto.getItemCode())
                         .orElseThrow(() -> new RuntimeException("Item not found for code: " + itemDto.getItemCode()));
 
-                // Create the new InvoiceItem
                 InvoiceItem invoiceItem = new InvoiceItem();
                 invoiceItem.setItem(catalogItem);
                 invoiceItem.setQuantity(itemDto.getQuantity());
-                invoiceItem.setPackaging(itemDto.getPackaging());
+                invoiceItem.setPackaging(itemDto.getPackaging() != null ? itemDto.getPackaging() : catalogItem.getPackageType());
                 invoiceItem.setNetWeight(itemDto.getNetWeight());
                 invoiceItem.setUnitPrice(itemDto.getUnitPrice());
 
-                // Calculate the total price based on your entity's helper method
+                // 计算总价
                 invoiceItem.calculateTotalPrice();
 
-                // Add the item to the invoice using your helper method (this handles the bidirectional relationship)
+                // 建立双向关联[cite: 1, 2]
                 invoice.addInvoiceItem(invoiceItem);
             }
         }
-
-        // 4. Save the Invoice. Because CascadeType.ALL is configured,
-        // this will also save all the attached InvoiceItems automatically.
-        return invoiceRepo.save(invoice);
     }
 
     public String generateNextInvoiceNumber() {
@@ -82,21 +97,15 @@ public class InvoiceService {
 
         if (lastInvoice.isPresent() && lastInvoice.get().getInvoiceNumber() != null) {
             String lastNumberStr = lastInvoice.get().getInvoiceNumber();
-
             try {
                 String numericPart = lastNumberStr.replace("INV-", "");
                 int nextNumber = Integer.parseInt(numericPart) + 1;
-
-                // Format the number to always have 4 digits (e.g., 0001, 0042, 0105)
                 return "INV-" + String.format("%04d", nextNumber);
-
             } catch (NumberFormatException e) {
-                // Fallback if parsing fails
                 return "INV-0001";
             }
         } else {
-            // First invoice in the system
-            return "INV-0001"; // Note: You might want this to be "INV-0001"
+            return "INV-0001";
         }
     }
 }

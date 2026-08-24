@@ -36,17 +36,22 @@ public class invoiceController {
         }
     }
 
+    // Update Invoice by ID
+    @PutMapping("/invoice/{id}")
+    public ResponseEntity<Invoice> updateInvoice(@RequestBody InvoiceRequestDTO request, @PathVariable Long id) {
+        try {
+            Invoice updatedInvoice = invoiceService.updateInvoice(id, request);
+            return ResponseEntity.ok(updatedInvoice);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+    }
+
     // Get Item List
     @GetMapping("/invoices")
     List<Invoice> getAllInvoices() {
         return invoiceRepo.findAll();
-    }
-
-    // Get Item By ID
-    @GetMapping("/invoice/{id}")
-    Invoice getInvoiceByID(@PathVariable Long id) {
-        return invoiceRepo.findById(id)
-                .orElseThrow(()-> new InvoiceNotFoundException(id));
     }
 
     @GetMapping("/invoice/next-number")
@@ -59,18 +64,26 @@ public class invoiceController {
         }
     }
 
-    // Update Item Information
-    @PutMapping("/invoice/{id}")
+    // Get Invoice By ID (同时兼容 /invoice/{id} 和 /invoices/{id})
+    @GetMapping({"/invoice/{id}", "/invoices/{id}"})
+    Invoice getInvoiceByID(@PathVariable Long id) {
+        return invoiceRepo.findById(id)
+                .orElseThrow(()-> new InvoiceNotFoundException(id));
+    }
+
+    // Update Invoice (同时兼容 /invoice/{id} 和 /invoices/{id})
+    @PutMapping({"/invoice/{id}", "/invoices/{id}"})
     Invoice updateInvoice (@RequestBody Invoice newInvoice, @PathVariable Long id) {
         return invoiceRepo.findById(id)
                 .map(invoice -> {
                     invoice.setInvoiceNumber(newInvoice.getInvoiceNumber());
                     invoice.setInvoiceDate(newInvoice.getInvoiceDate());
+                    invoice.setTruckNo(newInvoice.getTruckNo());
                     invoice.setConsigner(newInvoice.getConsigner());
                     invoice.setConsignee(newInvoice.getConsignee());
+                    invoice.setGrsWeight(newInvoice.getGrsWeight());
                     invoice.setTotalAmount(newInvoice.getTotalAmount());
                     invoice.setInvoiceItems(newInvoice.getInvoiceItems());
-
                     return invoiceRepo.save(invoice);
                 }).orElseThrow(()-> new InvoiceNotFoundException(id));
     }
