@@ -6,6 +6,7 @@ public class InvoiceItemRequestDTO {
 
     private String itemCode;
     private Integer quantity;
+    private String packaging;
     private BigDecimal netWeight;
     private BigDecimal unitPrice;
 
@@ -21,4 +22,7 @@ public class InvoiceItemRequestDTO {
 
     public BigDecimal getUnitPrice() { return unitPrice; }
     public void setUnitPrice(BigDecimal unitPrice) { this.unitPrice = unitPrice; }
+
+    public String getPackaging() { return packaging; }
+    public void setPackaging(String packaging) { this.packaging = packaging; }
 }

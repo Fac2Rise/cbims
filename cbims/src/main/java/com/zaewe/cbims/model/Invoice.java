@@ -21,6 +21,9 @@ public class Invoice {
     private String invoiceNumber;
     private LocalDate invoiceDate;
     private BigDecimal totalAmount;
+    private BigDecimal grsWeight;
+    private BigDecimal totalNetWeight;
+    private String truckNo;
 
     // Consigner and Consignee (from previous setup)
     @ManyToOne(fetch = FetchType.LAZY)
@@ -54,6 +57,15 @@ public class Invoice {
     // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+
+    public BigDecimal getGrsWeight() { return grsWeight; }
+    public void setGrsWeight(BigDecimal grsWeight) { this.grsWeight = grsWeight; }
+
+    public String getTruckNo() { return truckNo; }
+    public void setTruckNo(String truckNo) { this.truckNo = truckNo; }
+
+    public BigDecimal getTotalNetWeight() { return totalNetWeight; }
+    public void setTotalNetWeight(BigDecimal totalNetWeight) { this.totalNetWeight = totalNetWeight; }
 
     public String getInvoiceNumber() { return invoiceNumber; }
     public void setInvoiceNumber(String invoiceNumber) { this.invoiceNumber = invoiceNumber; }

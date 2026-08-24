@@ -31,10 +31,12 @@ public class InvoiceService {
     public Invoice createInvoice(InvoiceRequestDTO dto) {
         // 1. Create the new Invoice entity
         Invoice invoice = new Invoice();
-        String newInvoiceNumber = generateNextInvoiceNumber();
-        invoice.setInvoiceNumber(newInvoiceNumber);
+        invoice.setInvoiceNumber(dto.getInvoiceNumber());
         invoice.setInvoiceDate(dto.getInvoiceDate());
         invoice.setTotalAmount(dto.getTotalAmount());
+        invoice.setGrsWeight(dto.getGrsWeight());
+        invoice.setTruckNo(dto.getTruckNo());
+        invoice.setTotalNetWeight(dto.getTotalNetWeight());
 
         // 2. Fetch and set the Consigner and Consignee
         // Note: Replace "findByCompanyCode" with the actual method name in your CompanyRepository
@@ -58,6 +60,7 @@ public class InvoiceService {
                 InvoiceItem invoiceItem = new InvoiceItem();
                 invoiceItem.setItem(catalogItem);
                 invoiceItem.setQuantity(itemDto.getQuantity());
+                invoiceItem.setPackaging(itemDto.getPackaging());
                 invoiceItem.setNetWeight(itemDto.getNetWeight());
                 invoiceItem.setUnitPrice(itemDto.getUnitPrice());
 
@@ -74,24 +77,26 @@ public class InvoiceService {
         return invoiceRepo.save(invoice);
     }
 
-    private String generateNextInvoiceNumber () {
+    public String generateNextInvoiceNumber() {
         Optional<Invoice> lastInvoice = invoiceRepo.findTopByOrderByIdDesc();
 
         if (lastInvoice.isPresent() && lastInvoice.get().getInvoiceNumber() != null) {
             String lastNumberStr = lastInvoice.get().getInvoiceNumber();
 
-            // Assuming your format is "INV-0000", strip the prefix and parse the number
             try {
                 String numericPart = lastNumberStr.replace("INV-", "");
                 int nextNumber = Integer.parseInt(numericPart) + 1;
-                return "INV-" + nextNumber;
+
+                // Format the number to always have 4 digits (e.g., 0001, 0042, 0105)
+                return "INV-" + String.format("%04d", nextNumber);
+
             } catch (NumberFormatException e) {
                 // Fallback if parsing fails
-                return "INV-0000";
+                return "INV-0001";
             }
         } else {
             // First invoice in the system
-            return "INV-0000";
+            return "INV-0001"; // Note: You might want this to be "INV-0001"
         }
     }
 }

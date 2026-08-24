@@ -49,6 +49,16 @@ public class invoiceController {
                 .orElseThrow(()-> new InvoiceNotFoundException(id));
     }
 
+    @GetMapping("/invoice/next-number")
+    public ResponseEntity<String> getNextInvoiceNumber() {
+        try {
+            String nextNumber = invoiceService.generateNextInvoiceNumber();
+            return ResponseEntity.ok(nextNumber);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
     // Update Item Information
     @PutMapping("/invoice/{id}")
     Invoice updateInvoice (@RequestBody Invoice newInvoice, @PathVariable Long id) {
