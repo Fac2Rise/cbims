@@ -71,26 +71,9 @@ public class invoiceController {
                 .orElseThrow(()-> new InvoiceNotFoundException(id));
     }
 
-    // Update Invoice (同时兼容 /invoice/{id} 和 /invoices/{id})
-    @PutMapping({"/invoice/{id}", "/invoices/{id}"})
-    Invoice updateInvoice (@RequestBody Invoice newInvoice, @PathVariable Long id) {
-        return invoiceRepo.findById(id)
-                .map(invoice -> {
-                    invoice.setInvoiceNumber(newInvoice.getInvoiceNumber());
-                    invoice.setInvoiceDate(newInvoice.getInvoiceDate());
-                    invoice.setTruckNo(newInvoice.getTruckNo());
-                    invoice.setConsigner(newInvoice.getConsigner());
-                    invoice.setConsignee(newInvoice.getConsignee());
-                    invoice.setGrsWeight(newInvoice.getGrsWeight());
-                    invoice.setTotalAmount(newInvoice.getTotalAmount());
-                    invoice.setInvoiceItems(newInvoice.getInvoiceItems());
-                    return invoiceRepo.save(invoice);
-                }).orElseThrow(()-> new InvoiceNotFoundException(id));
-    }
-
     // Delete Item by ID
     @DeleteMapping("/invoice/{id}")
-    String deleteItem(@PathVariable Long id) {
+    String deleteInvoice(@PathVariable Long id) {
         if(!invoiceRepo.existsById(id)) {
             throw new ItemNotFoundException(id);
         }
