@@ -100,12 +100,12 @@ public class InvoiceService {
             try {
                 String numericPart = lastNumberStr.replace("INV-", "");
                 int nextNumber = Integer.parseInt(numericPart) + 1;
-                return "INV-" + String.format("%04d", nextNumber);
+                return "INV-" + String.format("%05d", nextNumber);
             } catch (NumberFormatException e) {
-                return "INV-0001";
+                return "INV-00001";
             }
         } else {
-            return "INV-0001";
+            return "INV-00001";
         }
     }
 }
