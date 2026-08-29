@@ -18,6 +18,7 @@ public class Invoice {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "invoice_number", unique = true, nullable = false)
     private String invoiceNumber;
     private LocalDate invoiceDate;
     private BigDecimal totalAmount;

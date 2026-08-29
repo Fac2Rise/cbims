@@ -31,6 +31,10 @@ public class InvoiceService {
     @Transactional
     public Invoice createInvoice(InvoiceRequestDTO dto) {
         Invoice invoice = new Invoice();
+
+        String invoiceNo = generateNextInvoiceNumber();
+
+        invoice.setInvoiceNumber(invoiceNo);
         populateInvoiceFields(invoice, dto);
         return invoiceRepo.save(invoice);
     }
@@ -47,13 +51,14 @@ public class InvoiceService {
         }
 
         // 2. 重新填充表头及明细数据
+        invoice.setInvoiceNumber(dto.getInvoiceNumber());
         populateInvoiceFields(invoice, dto);
 
         return invoiceRepo.save(invoice);
     }
 
     private void populateInvoiceFields(Invoice invoice, InvoiceRequestDTO dto) {
-        invoice.setInvoiceNumber(dto.getInvoiceNumber());
+
         invoice.setInvoiceDate(dto.getInvoiceDate());
         invoice.setTotalAmount(dto.getTotalAmount());
         invoice.setGrsWeight(dto.getGrsWeight());
