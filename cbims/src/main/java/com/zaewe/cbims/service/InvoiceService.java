@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -98,19 +99,21 @@ public class InvoiceService {
     }
 
     public String generateNextInvoiceNumber() {
-        Optional<Invoice> lastInvoice = invoiceRepo.findTopByOrderByIdDesc();
+        List<String> existingNumbers = invoiceRepo.findAllInvoiceNumbers();
 
-        if (lastInvoice.isPresent() && lastInvoice.get().getInvoiceNumber() != null) {
-            String lastNumberStr = lastInvoice.get().getInvoiceNumber();
-            try {
-                String numericPart = lastNumberStr.replace("INV-", "");
-                int nextNumber = Integer.parseInt(numericPart) + 1;
-                return "INV-" + String.format("%05d", nextNumber);
-            } catch (NumberFormatException e) {
-                return "INV-00001";
+        int maxNumber = 0;
+        for (String invNo : existingNumbers) {
+            if (invNo != null && invNo.startsWith("INV-")) {
+                try {
+                    int num = Integer.parseInt(invNo.replace("INV-", "").trim());
+                    if (num > maxNumber) {
+                        maxNumber = num;
+                    }
+                } catch (NumberFormatException ignored) {}
             }
-        } else {
-            return "INV-00001";
         }
+
+        int nextNumber = maxNumber + 1;
+        return "INV-" + String.format("%05d", nextNumber);
     }
 }
