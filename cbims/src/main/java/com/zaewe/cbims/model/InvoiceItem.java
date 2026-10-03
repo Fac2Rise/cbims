@@ -73,7 +73,7 @@ public class InvoiceItem {
     // Calculate total price: Unit Price * Quantity
     public void calculateTotalPrice() {
         if (this.quantity != null && this.unitPrice != null) {
-            this.totalPrice = this.unitPrice.multiply(BigDecimal.valueOf(this.quantity));
+            this.totalPrice = this.unitPrice.multiply(this.netWeight);
         }
     }
 }
