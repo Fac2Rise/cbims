@@ -34,23 +34,6 @@ public class InvoiceItem {
     // Constructors
     public InvoiceItem() {}
 
-    // Factory helper method
-    public static InvoiceItem fromItem(Item item, Integer quantity, String packaging) {
-        InvoiceItem invoiceItem = new InvoiceItem();
-        invoiceItem.setItem(item);
-        invoiceItem.setQuantity(quantity);
-        invoiceItem.setPackaging(packaging != null ? packaging : (item != null ? item.getPackageType() : "TONG"));
-
-        if (item != null) {
-            invoiceItem.setUnitPrice(item.getUnitPrice());
-            if (item.getUnitWeight() != null && quantity != null) {
-                invoiceItem.setNetWeight(item.getUnitWeight().multiply(BigDecimal.valueOf(quantity)));
-            }
-        }
-        invoiceItem.calculateTotalPrice();
-        return invoiceItem;
-    }
-
     // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -59,7 +42,7 @@ public class InvoiceItem {
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
         if (this.item != null && this.item.getUnitWeight() != null && quantity != null) {
-            this.netWeight = this.item.getUnitWeight().multiply(BigDecimal.valueOf(quantity));
+            this.netWeight = this.item.getUnitWeight().multiply(item.getUnitPrice());
         }
         calculateTotalPrice();
     }
